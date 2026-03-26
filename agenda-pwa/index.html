@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <!--UTF-8: acepta todos los caracteres (ñ, tildes, emojis)-->
+<meta charset="UFT-8"/>
+
+        <!--viewport: adapta la pagina al tamaño celular-->
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Agenda de Contactos</title>
+    <!--manifest: activa la aplicacion como PWA, sin esta linea el boton "Instalar nunca aparece."-->
+    <link rel="manifest" href="manifest.json" />
+
+
+    <!--Theme-color: tiñe la barra de estado del celular-->
+    <meta name="theme-color" content="#ffffff" />
+
+
+    <!--iOS: estas dos lineas activan la instalacion en safari-->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+    <style>
+        /* Reset: quita márgenes y rellenos por defecto. 
+           box-sizing hace que el padding no expanda el ancho. */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+      /* Body: fuente, ancho máximo y centrado */
+        body {
+            font-family: sans-serif; /* fuente del sistema, sin Google Fonts */
+            font-size: 16px;
+            line-height: 1.6;
+            color: #222;
+            background: #fff;
+            max-width: 500px; /* en desktop no se ve demasiado ancho */
+            margin: 0 auto; /* centra horizontalmente */
+            padding: 0 16px 60px;
+        }
+
+        header {
+            padding: 24px 0 16px;
+            border-bottom: 2px solid #111;
+            margin-bottom: 28px;
+        }
+
+        header h1 { font-size: 1.4rem; }
+
+        h2 { font-size: 1rem; margin-bottom: 14px; color: #444; }
+
+        /* Formulario: apila los campos en columna con espacio entre ellos */
+        .formulario {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 36px;
+        }
+
+ 
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #555;
+            margin-top: 6px;
+        }
+
+        input {
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            font-family: sans-serif; /* los inputs no heredan la fuente del body */
+            width: 100%;
+            outline: none;
+        }
+
+        input:focus { border-color: #2563eb; }
+
+        button {
+            background: #111;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 11px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            font-family: sans-serif;
+            margin-top: 6px;
+        }
+
+        /* Mensaje de error: min-height reserva espacio aunque esté vacío */
+        .error { color: #dc2626; font-size: 0.85rem; min-height: 20px; }
+
+        #lista { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+        /* Tarjeta de cada contacto */
+        .contacto-item {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between; /* empuja el botón al extremo derecho */
+            align-items: center;
+            gap: 12px;
+        }
+
+        .contacto-info .nombre { font-weight: 600; font-size: 0.95rem; }
+        .contacto-info .detalle { font-size: 0.82rem; color: #666; margin-top: 2px; }
+
+        /* Botón eliminar: discreto y pequeño */
+        .btn-eliminar {
+            background: transparent;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-top: 0;
+            white-space: nowrap; /* el texto no se parte en dos líneas */
+            flex-shrink: 0;      /* no se encoge si el nombre es largo */
+        }
+
+        .btn-eliminar:hover { background: #fef2f2; }
+
+        .vacio { color: #999; font-size: 0.9rem; padding: 20px 0; text-align: center; }
+
+
+
+    </style>
+
+
+    </head>
+
+    <body>
+
+    </body>
+</html>
