@@ -1,22 +1,16 @@
 <!DOCTYPE html>
 <html lang="es">
-    <head>
-        <!--UTF-8: acepta todos los caracteres (ñ, tildes, emojis)-->
-<meta charset="UFT-8"/>
+<head>
+    <meta charset="UTF-8" />
 
-        <!--viewport: adapta la pagina al tamaño celular-->
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <title>Agenda de Contactos</title>
-    <!--manifest: activa la aplicacion como PWA, sin esta linea el boton "Instalar nunca aparece."-->
+
     <link rel="manifest" href="manifest.json" />
 
-
-    <!--Theme-color: tiñe la barra de estado del celular-->
     <meta name="theme-color" content="#ffffff" />
 
-
-    <!--iOS: estas dos lineas activan la instalacion en safari-->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
 
@@ -29,7 +23,7 @@
             padding: 0;
         }
 
-      /* Body: fuente, ancho máximo y centrado */
+        /* Body: fuente, ancho máximo y centrado */
         body {
             font-family: sans-serif; /* fuente del sistema, sin Google Fonts */
             font-size: 16px;
@@ -59,7 +53,6 @@
             margin-bottom: 36px;
         }
 
- 
         label {
             font-size: 0.85rem;
             font-weight: 600;
@@ -127,15 +120,147 @@
         .btn-eliminar:hover { background: #fef2f2; }
 
         .vacio { color: #999; font-size: 0.9rem; padding: 20px 0; text-align: center; }
-
-
-
     </style>
+</head>
+<body>
 
+    <header>
+        <h1>📓 Agenda</h1>
+    </header>
 
-    </head>
+    <main>
+        <section class="formulario">
+            <h2>Nuevo contacto</h2>
 
-    <body>
+            <label>Nombre</label>
+            <input type="text" id="input-nombre" placeholder="Ej: María López" />
 
-    </body>
-</html>
+            <label>Teléfono</label>
+            <input type="tel" id="input-telefono" placeholder="Ej: 8888-1234" />
+
+            <label>Correo</label>
+            <input type="email" id="input-correo" placeholder="Ej: maria@correo.com" />
+
+            <button onclick="agregarContacto()">Guardar contacto</button>
+
+            <p id="mensaje-error" class="error"></p>
+        </section>
+
+        <section class="lista-seccion">
+            <h2>Mis contactos</h2>
+            <ul id="lista"></ul>
+        </section>
+    </main>
+
+    <script>
+        // --- Estado ---------------------------------------------
+        // localStorage.getItem devuelve texto o null.
+        // JSON.parse convierte ese texto a un arreglo de objetos.
+        // Si no hay nada guardado, usamos un arreglo vacío [].
+        let contactos = JSON.parse(localStorage.getItem('contactos')) || [];
+
+        // --- Referencias al HTML --------------------------------
+        // getElementById busca el elemento con ese id.
+        // Lo guardamos en constantes para no buscarlo cada vez.
+        const inputNombre   = document.getElementById('input-nombre');
+        const inputTelefono = document.getElementById('input-telefono');
+        const inputCorreo   = document.getElementById('input-correo');
+        const elementoLista = document.getElementById('lista');
+        const mensajeError  = document.getElementById('mensaje-error');
+
+        // Mostramos los contactos guardados al cargar la página
+        renderizarLista();
+
+        // --- FUNCIÓN: agregarContacto ---------------------------
+        // Se ejecuta cuando el usuario presiona "Guardar contacto"
+        function agregarContacto() {
+            // .value lee el texto del input. .trim() elimina espacios al inicio/final.
+            const nombre   = inputNombre.value.trim();
+            const telefono = inputTelefono.value.trim();
+            const correo   = inputCorreo.value.trim();
+
+            // Validación: el nombre es obligatorio.
+            // Si está vacío, mostramos el error y detenemos la función con return.
+            if (!nombre) {
+                mensajeError.textContent = 'El nombre es obligatorio.';
+                return;
+            }
+
+            mensajeError.textContent = ''; // limpia el error si había uno
+
+            // Objeto que representa un contacto.
+            // Date.now() = número único basado en el tiempo actual -> sirve como id.
+            const nuevoContacto = {
+                id: Date.now(),
+                nombre: nombre,
+                telefono: telefono,
+                correo: correo
+            };
+
+            contactos.push(nuevoContacto); // push agrega el elemento al final del arreglo
+
+            // Guardamos en localStorage.
+            // JSON.stringify convierte el arreglo a texto (localStorage solo acepta texto).
+            localStorage.setItem('contactos', JSON.stringify(contactos));
+
+            // Limpiamos los campos para el próximo contacto
+            inputNombre.value = '';
+            inputTelefono.value = '';
+            inputCorreo.value = '';
+
+            renderizarLista();
+        }
+
+        // --- FUNCIÓN: eliminarContacto --------------------------
+        // Recibe el id del contacto que se quiere borrar
+        function eliminarContacto(id) {
+            // filter crea un NUEVO arreglo excluyendo el contacto con ese id.
+            contactos = contactos.filter(c => c.id !== id);
+
+            localStorage.setItem('contactos', JSON.stringify(contactos));
+            renderizarLista();
+        }
+
+        // --- FUNCIÓN: renderizarLista ---------------------------
+        // Dibuja todos los contactos en el HTML
+        function renderizarLista() {
+            if (contactos.length === 0) {
+                elementoLista.innerHTML = '<li class="vacio">No hay contactos aún.</li>';
+                return;
+            }
+
+            // map convierte cada contacto en HTML.
+            // Backticks (`) permiten strings multilínea y usar ${variable}.
+            // join('') une todos los strings sin comas entre ellos.
+            // innerHTML reemplaza el contenido del <ul> con ese HTML.
+            elementoLista.innerHTML = contactos.map(c => `
+                <li class="contacto-item">
+                    <div class="contacto-info">
+                        <div class="nombre">${c.nombre}</div>
+                        <div class="detalle">${c.telefono || 'Sin teléfono'}</div>
+                        <div class="detalle">${c.correo || 'Sin correo'}</div>
+                    </div>
+                    <button class="btn-eliminar" onclick="eliminarContacto(${c.id})">Eliminar</button>
+                </li>
+            `).join('');
+        }
+
+        // --- Registrar Service Worker ---------------------------
+        // CORRECCIÓN IMPORTANTE:
+        // El SW solo se registra si hay un servidor activo.
+        // location.protocol !== 'file:' detecta si estamos en
+        // un servidor (http/https) y NO en doble clic (file://).
+        // ¿Por qué? El SW requiere HTTPS o localhost para funcionar.
+        // Si intentamos registrarlo desde file://, el navegador lanza
+        // un error y puede romper otras partes de la app.
+        // Con este "if", simplemente no se registra en file://
+        // y la app funciona igual (sin offline, pero funciona).
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            navigator.serviceWorker
+                .register('service-worker.js')
+                .then(() => console.log('✅ Service Worker listo'))
+                .catch(err => console.error('❌ Error SW:', err));
+        }
+    </script>
+</body>
+</html>V
